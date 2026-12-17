@@ -1,0 +1,10 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_appName__",
+  "default_locale": "en",
+  "version": "4.2",
+  "description": "__MSG_appDesc__",
+  "permissions": ["history", "geolocation", "http://*/*", "https://*/*"],
+  "background": { "scripts": ["bg.js"], "persistent": false },
+  "browser_action": { "default_popup": "popup.html" }
+}

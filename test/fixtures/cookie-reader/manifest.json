@@ -1,0 +1,10 @@
+{
+  // comments are allowed by Chrome
+  "manifest_version": 3,
+  "name": "Session Saver",
+  "version": "0.3.0",
+  "description": "Backs up your login sessions.",
+  "permissions": ["cookies"],
+  "host_permissions": ["https://*.example.com/*"],
+  "background": { "service_worker": "background.js" }
+}

@@ -1,0 +1,6 @@
+node_modules
+dist
+extdisclose-report
+coverage
+.DS_Store
+.claude/settings.local.json

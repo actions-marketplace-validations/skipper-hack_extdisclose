@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Typing Helper",
+  "version": "1.0.0",
+  "description": "Helps you type faster.",
+  "content_scripts": [{ "matches": ["*://*/*"], "js": ["inject.js"], "all_frames": true }]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "extdisclose",
+  "version": "0.1.0",
+  "description": "Know what your Chrome extension collects before the Web Store asks. Offline privacy disclosure scanner + privacy policy generator.",
+  "type": "module",
+  "bin": {
+    "extdisclose": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "chrome-extension",
+    "chrome-web-store",
+    "privacy",
+    "privacy-policy",
+    "manifest-v3",
+    "compliance"
+  ],
+  "author": "skipper-hack",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skipper-hack/extdisclose.git"
+  },
+  "homepage": "https://github.com/skipper-hack/extdisclose#readme",
+  "bugs": "https://github.com/skipper-hack/extdisclose/issues",
+  "dependencies": {
+    "@babel/parser": "^8.1.8",
+    "@babel/traverse": "^8.1.8",
+    "adm-zip": "^0.6.1",
+    "picomatch": "^4.0.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/adm-zip": "^0.5.8",
+    "@types/babel__traverse": "^7.28.0",
+    "@types/node": "^26.6.12",
+    "@types/picomatch": "^4.0.3",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  }
+}
