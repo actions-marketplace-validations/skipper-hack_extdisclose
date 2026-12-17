@@ -1,6 +1,6 @@
 # ExtDisclose
 
-**Know what your Chrome extension collects before the Web Store asks.**
+**Know what your Chrome extension collects before the Web Store asks**
 
 ExtDisclose scans your extension on your own machine, suggests which boxes to tick in the Chrome Web Store Privacy tab (with file:line evidence for each), drafts your permission justifications, and generates a matching privacy policy. It runs offline. Your code never leaves your machine.
 
