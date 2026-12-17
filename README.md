@@ -134,7 +134,7 @@ jobs:
   extdisclose:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: skipper-hack/extdisclose@v0.1.0
         with:
           path: ./extension # folder, .zip or .crx

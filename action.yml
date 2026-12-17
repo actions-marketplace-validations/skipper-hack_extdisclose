@@ -27,9 +27,11 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       with:
         node-version: 20
+        # Runs in the caller's repo: never auto-cache their package manager.
+        package-manager-cache: false
 
     - name: Build ExtDisclose
       shell: bash
@@ -62,7 +64,7 @@ runs:
 
     - name: Upload report
       if: always() && inputs.upload-report == 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: extdisclose-report
         path: ${{ steps.scan.outputs.out }}
