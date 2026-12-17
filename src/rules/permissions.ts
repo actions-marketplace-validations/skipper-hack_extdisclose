@@ -39,13 +39,13 @@ export const PERMISSIONS: Record<string, PermissionRule> = {
     justification: 'Used to list and restore recently closed tabs and windows.',
   },
   tabs: {
-    categories: [WH],
+    categories: [WH, WC],
     confidence: 'medium',
-    explanation: 'Exposes the URL and title of every open tab (page title and URL count as Web history).',
+    explanation: 'Exposes the URL and title of every open tab.',
     justification: 'Used to read the URL and title of open tabs so the extension can [describe the feature].',
   },
   webNavigation: {
-    categories: [WH],
+    categories: [WH, WC],
     confidence: 'medium',
     explanation: 'Sees every navigation, including the URL of each page the user visits.',
     justification: 'Used to detect page navigations so the extension can [describe the feature].',
@@ -70,7 +70,7 @@ export const PERMISSIONS: Record<string, PermissionRule> = {
     justification: 'Used to sign the user in with their Google account.',
   },
   'identity.email': {
-    categories: [PII],
+    categories: [AUTH, PII],
     confidence: 'high',
     explanation: 'Reads the email address of the signed-in Google account.',
     justification: 'Used to read the user’s email address to [describe the feature].',
@@ -95,7 +95,7 @@ export const PERMISSIONS: Record<string, PermissionRule> = {
   },
   declarativeNetRequest: {
     categories: [WH],
-    confidence: 'low',
+    confidence: 'medium',
     explanation:
       'Blocks or modifies requests by rules; the extension does not see URLs unless feedback is used.',
     justification: 'Used to block or modify network requests by rule to [describe the feature].',
@@ -108,7 +108,7 @@ export const PERMISSIONS: Record<string, PermissionRule> = {
   },
   declarativeNetRequestWithHostAccess: {
     categories: [WH],
-    confidence: 'low',
+    confidence: 'medium',
     explanation: 'Like declarativeNetRequest, limited to sites the extension has host access to.',
     justification: 'Used to redirect or modify requests on [which sites] to [describe the feature].',
   },

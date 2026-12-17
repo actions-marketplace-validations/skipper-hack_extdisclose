@@ -93,6 +93,7 @@ export function scanCode(source: string, ctx: FileContext): CodeScanResult {
   const findings: Finding[] = [];
   const remoteCode: CodeScanResult['remoteCode'] = [];
   const seen = new Set<string>();
+  let readsTabUrl = false;
   const ts = /\.tsx?$/.test(ctx.file);
 
   let ast: t.File;
@@ -380,6 +381,9 @@ export function scanCode(source: string, ctx: FileContext): CodeScanResult {
     },
     MemberExpression(p) {
       if (p.parentPath.isAssignmentExpression({ left: p.node })) return; // writes are not reads
+      const pn = p.node.property;
+      if (!p.node.computed && pn.type === 'Identifier' && /^(url|pendingUrl|title)$/.test(pn.name))
+        readsTabUrl = true;
       const name = chain(p.node);
       if (name === 'document.cookie')
         return add(
@@ -454,6 +458,10 @@ export function scanCode(source: string, ctx: FileContext): CodeScanResult {
     seen.clear();
     traverse(ast, { ...visitors, noScope: true });
   }
+  // tabs.query/get only expose history when the code reads tab.url / pendingUrl / title.
+  if (!readsTabUrl)
+    for (let i = findings.length - 1; i >= 0; i--)
+      if (/^chrome\.tabs\.(query|get|getCurrent)$/.test(findings[i]!.detail)) findings.splice(i, 1);
 
   return { findings, remoteCode };
 }

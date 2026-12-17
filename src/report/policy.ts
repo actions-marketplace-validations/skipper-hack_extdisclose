@@ -42,11 +42,14 @@ function sections(
   const contact = o.email ?? '[your contact email]';
   const tick = r.summary.tick;
   const byVendor = new Map<string, string[]>();
-  for (const d of r.domains)
+  for (const d of r.domains.filter((d) => d.domain !== '(dynamic)'))
     byVendor.set(d.vendor ?? d.domain, [...(byVendor.get(d.vendor ?? d.domain) ?? []), d.domain]);
   const recipients = [...byVendor].map(([v, ds]) =>
     ds.length === 1 && ds[0] === v ? v : `${v} (${ds.join(', ')})`,
   );
+  // URLs built at runtime: the scanner cannot name the server, so the developer must.
+  if (r.domains.some((d) => d.domain === '(dynamic)'))
+    recipients.push('[Other servers your extension sends data to]');
   const out: Section[] = [];
 
   if (!tick.length) {
