@@ -83,3 +83,20 @@ describe('config', () => {
     expect(r.drift!.undeclared).toEqual([]);
   });
 });
+
+describe('false-positive regressions (found on real extensions)', () => {
+  it('source repo: only the manifest folder is scanned, build configs skipped', () => {
+    const r = scan(fx('source-repo'));
+    expect(r.findings.some((f) => f.file.startsWith('tasks/') || f.file.includes('vite.config'))).toBe(false);
+  });
+  it('content scripts match by path stem, not by bare file name', () => {
+    const r = scan(fx('source-repo'));
+    const keys = r.findings.filter((f) => f.detail === 'keydown listener').map((f) => f.file);
+    expect(keys).toEqual(['src/inject/index.ts']);
+  });
+  it('localhost sockets stay on the device', () => {
+    const r = scan(fx('source-repo'));
+    expect(r.findings.find((f) => f.detail.includes('localhost'))!.offDevice).toBe(false);
+    expect(r.summary.noDataSuggested).toBe(true);
+  });
+});

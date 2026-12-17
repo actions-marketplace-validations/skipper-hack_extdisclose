@@ -71,8 +71,8 @@ export function loadExtension(input: string): LoadedExtension {
   });
   if (!manifest) throw new Error(`No manifest.json with a manifest_version found in ${input}`);
   const root = posix.dirname(manifest.path) === '.' ? '' : posix.dirname(manifest.path) + '/';
-  // Source repos keep code next to the manifest folder (src/…), so keep every file but report paths as-is.
-  return { root, files: all };
+  // Source repo with the manifest in src/: only that folder is the extension; build scripts and tests live outside it.
+  return { root, files: root ? all.filter((f) => f.path.startsWith(root)) : all };
 }
 
 /** Chrome tolerates comments in manifest.json. */

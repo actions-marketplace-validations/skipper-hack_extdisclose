@@ -40,8 +40,11 @@ function chain(node: t.Node | null | undefined): string {
 
 /** Best-effort static URL: literals, template prefixes, "a" + b, and const identifiers in scope. */
 function staticUrl(path: NodePath | undefined, depth = 0): string | undefined {
-  if (!path || depth > 3) return undefined;
+  if (!path?.node || depth > 3) return undefined;
   const n = path.node;
+  // chrome.runtime.getURL(...) points at a packaged file.
+  if (n.type === 'CallExpression' && /(^|\.)(runtime|extension)\.getURL$/.test(chain(n.callee)))
+    return 'chrome-extension://';
   if (n.type === 'StringLiteral') return n.value;
   if (n.type === 'TemplateLiteral') {
     const head = n.quasis[0]?.value.cooked ?? '';
@@ -65,6 +68,10 @@ function staticUrl(path: NodePath | undefined, depth = 0): string | undefined {
   }
   return undefined;
 }
+
+/** Dev servers and loopback addresses: traffic stays on the machine. */
+export const isLocalHost = (h: string) =>
+  h === 'localhost' || h.endsWith('.localhost') || /^127\./.test(h) || h === '[::1]' || h === '0.0.0.0';
 
 /** Hostname for absolute http(s)/ws(s) URLs; "" for relative or extension-internal URLs. */
 export function hostOf(url: string): string {
@@ -174,6 +181,18 @@ export function scanCode(source: string, ctx: FileContext): CodeScanResult {
       return;
     }
     const host = url !== undefined ? hostOf(url.startsWith('//') ? 'https:' + url : url) : '';
+    if (host && isLocalHost(host)) {
+      add(
+        'network',
+        `${sink} → ${host}`,
+        node,
+        [],
+        'low',
+        false,
+        'Talks to a server on this machine (usually a dev server); nothing leaves the device.',
+      );
+      return;
+    }
     const rule = host ? sdkByDomain(host) : undefined;
     if (rule) return sdk(rule, `${sink} to ${host}`, node, host);
     add(

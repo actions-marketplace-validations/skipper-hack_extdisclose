@@ -88,6 +88,9 @@ const DEFAULT_IGNORE = [
   '**/tests/**',
   '**/*.d.ts',
   '**/*.map',
+  // Build tooling that never ships in the extension.
+  '**/*.config.{js,mjs,cjs,ts,mts,cts}',
+  '**/{make,gulpfile,Gruntfile,Jakefile}.{js,mjs,cjs,ts}',
 ];
 const MAX_SIZE = 2 * 1024 * 1024;
 
@@ -114,11 +117,14 @@ export function scan(input: string, opts: ScanOptions = {}): ScanResult {
   });
 
   const csFiles = new Set(info.contentScripts.flatMap((c) => c.js.map((j) => posix.normalize(ext.root + j))));
-  const csStems = [...csFiles].map((f) => f.replace(/\.[^./]+$/, '').replace(/^.*\//, ''));
+  // "inject/index.js" → "inject/index", so src/inject/index.ts matches but src/ui/index.ts does not.
+  const csStems = info.contentScripts.flatMap((c) =>
+    c.js.map((j) => posix.normalize(j).replace(/\.[^./]+$/, '')),
+  );
   // shortcut: in source repos the manifest names built files, so match on file stem or a "content" path; a bundler-aware map would be exact.
   const isContentScript = (f: string) =>
     csFiles.has(f) ||
-    (!f.startsWith(ext.root) && csStems.some((s) => f.replace(/\.[^./]+$/, '').endsWith('/' + s))) ||
+    csStems.some((s) => ('/' + f.replace(/\.[^./]+$/, '')).endsWith('/' + s)) ||
     /content[-_]?scripts?|(^|\/)content(\/|\.)/i.test(f);
 
   const findings: Finding[] = manifestFindings(info, text);
@@ -214,7 +220,10 @@ export function scan(input: string, opts: ScanOptions = {}): ScanResult {
 function link(findings: Finding[]) {
   const isSink = (f: Finding) => f.offDevice && (f.kind === 'network' || f.kind === 'sdk');
   const isRead = (f: Finding) => !f.offDevice && f.categories.length > 0 && f.kind !== 'network';
-  const hasSinks = findings.some(isSink) || findings.some((f) => f.offDevice && f.kind === 'storage');
+  const known = (f: Finding) => !!f.domain && f.domain !== '(dynamic)';
+  // Known remote hosts are strong evidence; runtime-built URLs and storage.sync are weak.
+  const strongSinks = findings.some((f) => isSink(f) && known(f));
+  const hasSinks = strongSinks || findings.some((f) => f.offDevice && (isSink(f) || f.kind === 'storage'));
 
   const byFile = new Map<string, Finding[]>();
   for (const f of findings) byFile.set(f.file, [...(byFile.get(f.file) ?? []), f]);
@@ -226,14 +235,15 @@ function link(findings: Finding[]) {
     if (!sinks.length || !reads.length) continue;
     const readCats = [...new Set(reads.flatMap((r) => r.categories))];
     const dests = [...new Set(sinks.map((s) => s.domain ?? '(dynamic)'))].join(', ');
+    const level: Confidence = sinks.some(known) ? 'high' : 'medium';
     for (const s of sinks.filter((x) => !x.detail.endsWith('(may include)'))) {
       s.categories = [...new Set([...s.categories, ...readCats])];
-      s.confidence = 'high';
+      s.confidence = maxConfidence(s.confidence, level);
       s.explanation += ` This file also reads ${readCats.join(', ')}, which may be sent here.`;
     }
     for (const r of reads) {
       r.offDevice = true;
-      r.confidence = 'high';
+      r.confidence = level;
       r.explanation += ` The same file sends data to ${dests}.`;
       linked.add(r);
     }
@@ -258,7 +268,7 @@ function link(findings: Finding[]) {
     if (linked.has(f) || !isRead(f)) continue;
     if (hasSinks) {
       f.offDevice = true;
-      f.confidence = downgrade(f.confidence);
+      f.confidence = strongSinks ? downgrade(f.confidence) : 'low';
       f.explanation += ' The extension sends data off the device elsewhere, so this may be forwarded. Check.';
     } else {
       f.confidence = 'low';

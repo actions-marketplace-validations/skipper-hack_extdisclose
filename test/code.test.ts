@@ -116,3 +116,13 @@ describe('parser', () => {
     expect(hostOf('chrome-extension://abc/x')).toBe('');
   });
 });
+
+describe('false-positive regressions', () => {
+  it('fetch(chrome.runtime.getURL(...)) is local, also through a const', () => {
+    expect(run(`fetch(chrome.runtime.getURL('a.css'))`)[0]!.offDevice).toBe(false);
+    expect(run(`const u = chrome.runtime.getURL('a.css'); fetch(u)`)[0]!.offDevice).toBe(false);
+  });
+  it('an uninitialised variable as URL does not crash', () => {
+    expect(details(`let u; fetch(u)`)).toEqual(['fetch → (dynamic URL)']);
+  });
+});
