@@ -1,0 +1,23 @@
+name: Bug
+description: ExtDisclose crashed or produced broken output
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the command you ran and the error or wrong output.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest example
+      description: A manifest and a few lines of code that reproduce it. Please do not paste private code.
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      placeholder: extdisclose 0.1.0, Node 20.12, macOS
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+name: False positive / false negative
+description: A finding is wrong, or something was missed
+labels: [rules]
+body:
+  - type: textarea
+    id: finding
+    attributes:
+      label: The finding
+      description: Copy the row from report.md (or say what was missed).
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that triggers it
+      description: A minimal snippet. Please do not paste private code.
+      render: js
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is wrong
+    validations:
+      required: true

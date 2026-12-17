@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-17
+
+First release.
+
+### Added
+
+- `extdisclose scan` for folders, `.zip` and `.crx` (CRX2 and CRX3), Manifest V2 and V3.
+- Manifest rules for permissions, host permissions, content scripts and `oauth2`, mapped to the Chrome Web Store data categories.
+- AST scan for network sinks, Chrome APIs, content-script DOM reads and keystroke listeners, with same-file linking of reads to sends.
+- Detection of 20 SDKs and APIs, including analytics, error tracking, session replay, payments and AI providers.
+- Outputs: `report.md`, `report.json`, `store-answers.md`, `privacy-policy.html`, `privacy-policy.md`.
+- `extdisclose.config.json` with ignores, overrides and a `declared` drift check.
+- `--fail-on`, `--ignore`, `--deep`, `--quiet`, `--format`, and policy placeholders (`--name`, `--email`, `--website`).
+- GitHub Action with job summary and report artifact.
+
+[Unreleased]: https://github.com/skipper-hack/extdisclose/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/skipper-hack/extdisclose/releases/tag/v0.1.0

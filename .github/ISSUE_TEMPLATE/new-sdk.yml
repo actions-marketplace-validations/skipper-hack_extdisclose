@@ -1,0 +1,22 @@
+name: New SDK rule
+description: Ask ExtDisclose to detect a third-party SDK or API
+labels: [rules, sdk]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: SDK or service
+    validations:
+      required: true
+  - type: textarea
+    id: detect
+    attributes:
+      label: How to detect it
+      description: npm package names, global variables, endpoint domains.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: What data it sends
+      description: Which Chrome Web Store categories apply, with a link to the vendor's docs if possible.
