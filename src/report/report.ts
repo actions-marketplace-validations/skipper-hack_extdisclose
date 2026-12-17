@@ -5,6 +5,9 @@ import type { ScanResult } from '../scan.js';
 export const DISCLAIMER =
   'These are suggestions to review, not a guarantee and not legal advice. ExtDisclose reads your code statically; it cannot see server-side behaviour, obfuscated code or URLs built at runtime. You are responsible for the answers you give the Chrome Web Store.';
 
+/** "1 file", "2 files". */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 const esc = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const where = (f: Finding) => `\`${f.file}:${f.line}\``;
 const row = (f: Finding) => `| ${f.confidence} | ${where(f)} | ${esc(f.detail)} | ${esc(f.explanation)} |`;
@@ -18,16 +21,12 @@ export function checklist(r: ScanResult): string[] {
     return out;
   }
   for (const c of r.categories.filter((c) => c.status === 'tick'))
-    out.push(
-      `- [x] **${c.category}** (${c.confidence}, ${c.findings.length} finding${c.findings.length === 1 ? '' : 's'})`,
-    );
+    out.push(`- [x] **${c.category}** (${c.confidence}, ${plural(c.findings.length, 'finding')})`);
   for (const c of r.categories.filter((c) => c.status === 'review'))
-    out.push(
-      `- [ ] Review: **${c.category}** (low confidence, ${c.findings.length} finding${c.findings.length === 1 ? '' : 's'})`,
-    );
+    out.push(`- [ ] Review: **${c.category}** (low confidence, ${plural(c.findings.length, 'finding')})`);
   if (r.summary.uncategorizedOffDevice)
     out.push(
-      `- [ ] Review: **${r.summary.uncategorizedOffDevice} off-device finding(s) with no category yet**. Decide what they send; if it is user data that fits no category, tick **Other user data**.`,
+      `- [ ] Review: **${plural(r.summary.uncategorizedOffDevice, 'off-device finding')} with no category yet**. Decide what they send; if it is user data that fits no category, tick **Other user data**.`,
     );
   return out;
 }
@@ -38,7 +37,7 @@ export function reportMd(r: ScanResult): string {
   L.push(`# ExtDisclose report: ${m.name} ${m.version}`, '');
   L.push(`> ${DISCLAIMER}`, '');
   L.push(
-    `Manifest V${m.manifestVersion} · ${r.summary.filesScanned} of ${r.summary.filesTotal} files scanned · ${r.summary.findings} findings · extdisclose ${r.tool.version}`,
+    `Manifest V${m.manifestVersion} · ${r.summary.filesScanned} of ${plural(r.summary.filesTotal, 'file')} scanned · ${plural(r.summary.findings, 'finding')} · extdisclose ${r.tool.version}`,
     '',
   );
 

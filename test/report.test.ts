@@ -86,3 +86,20 @@ describe('cli', () => {
     expect(exec(['scan', fx('cookie-reader'), '--fail-on', 'Snacks'], cwd).status).toBe(1);
   });
 });
+
+describe('plurals', () => {
+  it('says "1 file" and "1 finding", not "1 files"', async () => {
+    const { plural } = await import('../src/report/report.js');
+    expect(plural(1, 'file')).toBe('1 file');
+    expect(plural(0, 'file')).toBe('0 files');
+    expect(plural(3, 'finding')).toBe('3 findings');
+    const cwd = mkdtempSync(join(tmpdir(), 'xd-'));
+    const out = spawnSync(
+      process.execPath,
+      [join(__dirname, '..', 'dist', 'cli.js'), 'scan', fx('cookie-reader')],
+      { cwd, encoding: 'utf8' },
+    ).stdout;
+    expect(out).toContain('1 file scanned');
+    expect(out).not.toMatch(/\b1 files\b|\(s\)/);
+  });
+});

@@ -5,7 +5,7 @@ import { parseArgs, styleText } from 'node:util';
 import pkg from '../package.json' with { type: 'json' };
 import { CATEGORIES, findCategory, type Category } from './categories.js';
 import { policyHtml, policyMd } from './report/policy.js';
-import { DISCLAIMER, reportMd, storeAnswersMd } from './report/report.js';
+import { DISCLAIMER, plural, reportMd, storeAnswersMd } from './report/report.js';
 import { findConfig, loadConfig, scan, type Config, type ScanResult } from './scan.js';
 
 const HELP = `extdisclose ${pkg.version}
@@ -49,7 +49,7 @@ function parseCategories(values: string[]): Category[] | 'any' {
 function printSummary(r: ScanResult) {
   const m = r.manifest;
   console.log(
-    `\n${c('bold', `${m.name} ${m.version}`)}  ${c('dim', `MV${m.manifestVersion} · ${r.summary.filesScanned} files scanned · ${r.summary.findings} findings`)}\n`,
+    `\n${c('bold', `${m.name} ${m.version}`)}  ${c('dim', `MV${m.manifestVersion} · ${plural(r.summary.filesScanned, 'file')} scanned · ${plural(r.summary.findings, 'finding')}`)}\n`,
   );
   if (r.summary.noDataSuggested) {
     console.log(`  ${c('green', '✔')} Suggest: ${c('bold', 'I do not collect any user data')}`);
@@ -71,14 +71,16 @@ function printSummary(r: ScanResult) {
       console.log(
         c(
           'yellow',
-          `\n  ${r.summary.uncategorizedOffDevice} off-device finding(s) need a category: see "Needs review" in report.md`,
+          `\n  ${plural(r.summary.uncategorizedOffDevice, 'off-device finding')} ${r.summary.uncategorizedOffDevice === 1 ? 'needs' : 'need'} a category: see "Needs review" in report.md`,
         ),
       );
   }
   if (r.domains.length) console.log(`\n  Sends data to: ${r.domains.map((d) => d.domain).join(', ')}`);
   if (r.remoteCode.length)
-    console.log(c('yellow', `  Possible remote code: ${r.remoteCode.length} place(s), see report.md`));
-  if (r.skipped.length) console.log(c('dim', `  Skipped ${r.skipped.length} file(s), see report.md`));
+    console.log(
+      c('yellow', `  Possible remote code: ${plural(r.remoteCode.length, 'place')}, see report.md`),
+    );
+  if (r.skipped.length) console.log(c('dim', `  Skipped ${plural(r.skipped.length, 'file')}, see report.md`));
   console.log(c('dim', `\n  ${DISCLAIMER}\n`));
 }
 

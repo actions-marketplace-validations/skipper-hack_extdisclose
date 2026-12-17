@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Correct singular and plural wording in the terminal summary and reports ("1 file scanned", not "1 files scanned").
+
 ## [0.1.1] - 2026-12-17
 
 ### Changed
