@@ -1,6 +1,6 @@
 {
   "name": "extdisclose",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Know what your Chrome extension collects before the Web Store asks. Offline privacy disclosure scanner + privacy policy generator.",
   "type": "module",
   "bin": {

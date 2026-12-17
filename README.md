@@ -135,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: skipper-hack/extdisclose@v0.1.0
+      - uses: skipper-hack/extdisclose@v0.1.1
         with:
           path: ./extension # folder, .zip or .crx
           # fail-on: Website content
