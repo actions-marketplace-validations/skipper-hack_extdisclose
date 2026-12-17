@@ -1,0 +1,16 @@
+{
+  "ignore": ["vendor/**", "scripts/**"],
+  "overrides": [
+    {
+      "match": "chrome.storage.sync",
+      "offDevice": false,
+      "reason": "storage.sync only holds UI settings, no user data"
+    },
+    {
+      "match": "api.my-backend.example",
+      "categories": ["Personally identifiable information"],
+      "reason": "sends the account email"
+    }
+  ],
+  "declared": ["User activity", "Personally identifiable information"]
+}
