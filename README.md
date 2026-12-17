@@ -156,4 +156,3 @@ Rules live in [`src/rules/permissions.ts`](src/rules/permissions.ts) and [`src/r
 ## License
 
 [MIT](LICENSE)
-
