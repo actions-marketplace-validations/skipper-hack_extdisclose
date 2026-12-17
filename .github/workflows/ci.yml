@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan analytics fixture
+        id: analytics
+        uses: ./
+        with:
+          path: test/fixtures/analytics-extension
+
+      - name: fail-on should exit 2 on the cookie reader
+        id: cookies
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/cookie-reader
+          fail-on: Authentication information
+          upload-report: 'false'
+
+      - name: Check exit codes
+        run: |
+          test "${{ steps.analytics.outputs.exit-code }}" = 0
+          test "${{ steps.cookies.outputs.exit-code }}" = 2

@@ -1,0 +1,73 @@
+name: ExtDisclose
+description: Know what your Chrome extension collects before the Web Store asks. Offline privacy disclosure scanner.
+author: skipper-hack
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  path:
+    description: Extension folder, .zip or .crx to scan
+    default: .
+  fail-on:
+    description: Comma-separated categories that fail the job when suggested (or "any")
+    default: ''
+  config:
+    description: 'Path to extdisclose.config.json (default: auto-detect)'
+    default: ''
+  upload-report:
+    description: Upload the report folder as a build artifact
+    default: 'true'
+
+outputs:
+  exit-code:
+    description: 0 done, 1 error, 2 fail-on matched or declared answers out of date
+    value: ${{ steps.scan.outputs.code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Build ExtDisclose
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --no-audit --no-fund --loglevel=error && npm run build --silent
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        XD_PATH: ${{ inputs.path }}
+        XD_FAIL_ON: ${{ inputs.fail-on }}
+        XD_CONFIG: ${{ inputs.config }}
+        XD_OUT: ${{ runner.temp }}/extdisclose-report
+      run: |
+        args=(scan "$XD_PATH" --out "$XD_OUT")
+        if [ -n "$XD_FAIL_ON" ]; then args+=(--fail-on "$XD_FAIL_ON"); fi
+        if [ -n "$XD_CONFIG" ]; then args+=(--config "$XD_CONFIG"); fi
+        set +e
+        node "$GITHUB_ACTION_PATH/dist/cli.js" "${args[@]}"
+        echo "code=$?" >> "$GITHUB_OUTPUT"
+        echo "out=$XD_OUT" >> "$GITHUB_OUTPUT"
+
+    - name: Job summary
+      if: always()
+      shell: bash
+      env:
+        XD_OUT: ${{ steps.scan.outputs.out }}
+      run: '[ -f "$XD_OUT/report.md" ] && cat "$XD_OUT/report.md" >> "$GITHUB_STEP_SUMMARY" || true'
+
+    - name: Upload report
+      if: always() && inputs.upload-report == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: extdisclose-report
+        path: ${{ steps.scan.outputs.out }}
+        if-no-files-found: ignore
+
+    - name: Exit code
+      shell: bash
+      run: exit ${{ steps.scan.outputs.code || 1 }}
